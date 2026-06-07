@@ -41,7 +41,7 @@ export function calculateNextReview(rating, currentInterval = 0) {
 }
 
 // Select due cards for a session
-export function getDueCards(allCards, progressData) {
+export function getDueCards(allCards, progressData, limit = 20) {
   const now = Date.now();
   const dueCards = [];
   const newCards = [];
@@ -59,12 +59,17 @@ export function getDueCards(allCards, progressData) {
   const shuffle = (array) => array.sort(() => Math.random() - 0.5);
 
   // Return a mix: prioritize due cards, fill with new cards. 
-  // Let's take up to 20 cards for a session.
-  const sessionCards = [...shuffle(dueCards), ...shuffle(newCards)].slice(0, 20);
+  let sessionCards = [...shuffle(dueCards), ...shuffle(newCards)];
+  if (limit > 0) {
+    sessionCards = sessionCards.slice(0, limit);
+  }
   
   // If no cards are due or new, just pick some random ones to allow practice
   if (sessionCards.length === 0) {
-    return shuffle([...allCards]).slice(0, 10);
+    sessionCards = shuffle([...allCards]);
+    if (limit > 0) {
+      sessionCards = sessionCards.slice(0, Math.min(10, limit));
+    }
   }
 
   return sessionCards;
